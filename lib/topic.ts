@@ -181,7 +181,7 @@ export function topicFromGraphRag(
   });
 
   return {
-    badge: phase.name,
+    badge: stripPhasePrefix(phase.name),
     estimatedHours: formatHours(mod.hours),
     // The generic curated caption would misdescribe a single paper, so the phase's
     // own source breakdown stands in.
