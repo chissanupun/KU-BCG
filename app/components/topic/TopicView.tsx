@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { toKnowledgeGraph, type TopicDetail } from "@/lib/topic";
 import AiBadge from "../AiBadge";
@@ -22,6 +23,55 @@ export type TopicProgress = {
   onToggle: () => void;
 };
 
+/** Where this card was opened from: search → learning-path tab → phase → this card. Each step but the last links back. */
+export type TopicTrail = {
+  query: string;
+  queryHref: string;
+  pathHref: string;
+  phase: string;
+  /** The learning-path tab scrolled to this card's phase; also where the back button goes. */
+  phaseHref: string;
+  card: string;
+};
+
+const crumbLink = { color: "var(--ku-text-muted)", textDecoration: "underline", textUnderlineOffset: 2 } as const;
+
+function Breadcrumb({ trail }: { trail: TopicTrail }) {
+  const sep = <span aria-hidden style={{ margin: "0 6px" }}>›</span>;
+  return (
+    <>
+    <motion.div {...fadeIn(0)} style={{ marginBottom: 10 }}>
+      <Link
+        href={trail.phaseHref}
+        data-testid="topic-back"
+        className="hover:opacity-90 active:scale-[0.98] transition-all"
+        style={{
+          display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px",
+          color: "var(--ku-text)", background: "var(--ku-tag-bg)", border: "0.5px solid var(--ku-tag-border)", borderRadius: 6,
+          padding: "4px 12px", textDecoration: "none",
+        }}
+      >
+        <span aria-hidden>←</span> กลับไปเส้นทางการเรียนรู้
+      </Link>
+    </motion.div>
+    <motion.nav
+      {...fadeIn(0)}
+      aria-label="ตำแหน่งของหน้านี้"
+      data-testid="topic-breadcrumb"
+      style={{ marginBottom: 20, fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "var(--ku-text-muted)", overflowWrap: "anywhere" }}
+    >
+      <Link href={trail.queryHref} style={crumbLink}>ค้นหา “{trail.query}”</Link>
+      {sep}
+      <Link href={trail.pathHref} style={crumbLink}>เส้นทางการเรียนรู้</Link>
+      {sep}
+      <Link href={trail.phaseHref} style={crumbLink}>{trail.phase}</Link>
+      {sep}
+      <span aria-current="page" style={{ color: "var(--ku-text)", fontWeight: 500 }}>{trail.card}</span>
+    </motion.nav>
+    </>
+  );
+}
+
 /**
  * The single topic-detail renderer. The curated default and any GraphRAG card
  * flow through here — only the `detail` prop differs. `notice` swaps the body for
@@ -34,21 +84,26 @@ export default function TopicView({
   detail,
   notice,
   progress,
+  trail,
 }: {
   detail?: TopicDetail | null;
   notice?: ReactNode;
   /** Absent on curated topics, which have no stored roadmap to record against. */
   progress?: TopicProgress;
+  /** Replaces the phase badge with a path back to the search and its learning-path tab. */
+  trail?: TopicTrail;
 }) {
   // Collapsed by default: the shortened body is the point, and a card that opens
   // already expanded would be the wall of text it replaced.
   const [showFull, setShowFull] = useState(false);
-  const hasBadge = Boolean(detail?.badge) && !notice;
+  const showTrail = Boolean(trail && detail) && !notice;
+  const hasBadge = !showTrail && Boolean(detail?.badge) && !notice;
   const paragraphs = (showFull && detail?.bodyFull ? detail.bodyFull : detail?.body) ?? [];
   return (
     <AppShell>
-      <div style={{ fontFamily: FONT, paddingBottom: 60 }} className={hasBadge ? "pt-6! min-[1025px]:pt-[134px]!" : "pt-6! min-[1025px]:pt-[209px]!"}>
+      <div style={{ fontFamily: FONT, paddingBottom: 60 }} className={hasBadge || showTrail ? "pt-6! min-[1025px]:pt-[134px]!" : "pt-6! min-[1025px]:pt-[209px]!"}>
         <div style={{ marginLeft: "clamp(24px, 16vw, 226px)", marginRight: 24, maxWidth: 606 }}>
+        {showTrail && trail && <Breadcrumb trail={trail} />}
         {hasBadge && detail?.badge && (
           <motion.div
             {...fadeIn(0)}

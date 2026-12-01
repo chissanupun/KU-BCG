@@ -69,15 +69,11 @@ export default function BubbleCard({
       >
         {card.title}
       </p>
+      {/* The AI-translation badge lives on the topic page only; on every card it crowded the roadmap. */}
       {card.titleOriginal && (
-        <>
-          <p lang="en" style={{ fontFamily: FONT, fontSize: 12, lineHeight: "18px", color: "var(--ku-text-muted)", marginTop: 2, paddingRight: onToggle ? 28 : 0 }}>
-            {card.titleOriginal}
-          </p>
-          <div style={{ marginTop: 4 }}>
-            <AiBadge translation={card.aiTranslation} />
-          </div>
-        </>
+        <p lang="en" style={{ fontFamily: FONT, fontSize: 12, lineHeight: "18px", color: "var(--ku-text-muted)", marginTop: 2, paddingRight: onToggle ? 28 : 0 }}>
+          {card.titleOriginal}
+        </p>
       )}
       {card.hours && (
         <p style={{ fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "var(--ku-text-muted)", marginTop: 6 }}>

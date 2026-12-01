@@ -29,11 +29,12 @@ test("a Thai original is never replaced or badged", async ({ page }) => {
   await expect(page.getByText("ไม่ควรถูกใช้")).toHaveCount(0);
 });
 
-test("the learning-path card and the topic page carry the translation, badge and original", async ({ page }) => {
+test("the learning-path card carries the translation, the topic page adds the badge and original", async ({ page }) => {
   await page.getByRole("tab", { name: "เส้นทางการเรียนรู้" }).click();
   const card = page.getByRole("tabpanel").locator('a[href^="/topic"]').first();
   await expect(card.getByText("สารเคลือบไคโตซานที่กินได้สำหรับกล้วย")).toBeVisible();
-  await expect(card.getByTestId("ai-badge")).toHaveText(BADGE);
+  // The badge waits for the topic page; on the roadmap it crowded every card.
+  await expect(card.getByTestId("ai-badge")).toHaveCount(0);
   await card.click();
 
   await expect(page).toHaveURL(/\/topic\/\?h=\d+&p=0&c=0/);

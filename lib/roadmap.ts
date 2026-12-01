@@ -1,11 +1,10 @@
 import { shownText } from "./aiTranslation";
-import type { AiTranslation, GraphRagResult, LearningModule } from "./types";
+import type { GraphRagResult, LearningModule } from "./types";
 
 export type RoadmapCard = {
   title: string;
-  /** Set when `title` is an AI Thai translation: the English original, and the badge details. */
+  /** Set when `title` is an AI Thai translation: the English original. */
   titleOriginal?: string;
-  aiTranslation?: AiTranslation;
   hours: string;
   description: string;
   /** Every card opens the shared topic detail page; the source link lives in there. */
@@ -55,9 +54,9 @@ function formatHours(raw: string | null | undefined): string {
   return /[a-zA-Zก-๙]/.test(value) ? value : `${value} ${HOURS_UNIT}`;
 }
 
-function translatedTitle(mod: LearningModule): Pick<RoadmapCard, "title" | "titleOriginal" | "aiTranslation"> {
+function translatedTitle(mod: LearningModule): Pick<RoadmapCard, "title" | "titleOriginal"> {
   const { text, original } = shownText(mod.title, mod.title_ai_th);
-  return original ? { title: text, titleOriginal: original, aiTranslation: mod.ai_translation } : { title: text };
+  return original ? { title: text, titleOriginal: original } : { title: text };
 }
 
 /**

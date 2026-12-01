@@ -26,7 +26,7 @@ function TopicPageInner() {
 
   // Read-only page: it replays a stored result and never runs a search, so no
   // `query` and no URL rewrite.
-  const { result, loading, error } = useSearchResult({ historyId });
+  const { result, query, loading, error } = useSearchResult({ historyId });
 
   const detail = useMemo(
     () => (result ? topicFromGraphRag(result, phaseIndex, cardIndex) : null),
@@ -91,7 +91,16 @@ function TopicPageInner() {
     return <TopicView notice={<span style={{ color: "var(--ku-text-muted)" }}>ไม่พบหัวข้อนี้ในเส้นทางการเรียนรู้</span>} />;
   }
 
-  return <TopicView detail={detail} progress={progress} />;
+  const trail = {
+    query: query || result?.title || "",
+    queryHref: `/learn?h=${historyId}`,
+    pathHref: `/learn?h=${historyId}&tab=path`,
+    phase: `Phase ${phaseIndex + 1}: ${detail.badge}`,
+    phaseHref: `/learn?h=${historyId}&tab=path#phase-${phaseIndex + 1}`,
+    card: detail.title,
+  };
+
+  return <TopicView detail={detail} progress={progress} trail={trail} />;
 }
 
 export default function TopicPage() {

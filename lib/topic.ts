@@ -57,7 +57,6 @@ export type TopicMapEdge = { from: string; to: string; type: string };
 
 const PRIMARY = "#3b6347";
 const HOURS_UNIT = "ชั่วโมง";
-const SECTION_LABEL = "Introduction";
 const MAP_TITLE = "แผนที่ความรู้";
 
 /** Ring colours for GraphRAG nodes that arrive without one. */
@@ -181,7 +180,7 @@ export function topicFromGraphRag(
   });
 
   return {
-    badge: phase.name,
+    badge: stripPhasePrefix(phase.name),
     estimatedHours: formatHours(mod.hours),
     // The generic curated caption would misdescribe a single paper, so the phase's
     // own source breakdown stands in.
@@ -189,7 +188,7 @@ export function topicFromGraphRag(
     // GraphRagResult carries no progress signal — left undefined rather than invented.
     progress: undefined,
     tags: keywords.tags.slice(0, 4).map((label) => ({ label })),
-    sectionLabel: SECTION_LABEL,
+    sectionLabel: `Phase ${phaseIndex + 1}`,
     title: title.text,
     titleOriginal: title.original,
     bodyOriginal: translatedAbstract.original,
