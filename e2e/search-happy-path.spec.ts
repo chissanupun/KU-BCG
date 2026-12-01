@@ -57,9 +57,16 @@ for (const { query: topic, faculties } of TOPICS) {
       const crumb = page.getByTestId("topic-breadcrumb");
       await expect(crumb).toContainText(`ค้นหา “${topic}”`);
       await expect(crumb).toContainText("Phase ");
+      await expect(crumb).toContainText(cardTitle);
+      await expect(crumb.getByRole("link", { name: /^Phase \d+/ })).toHaveAttribute("href", /tab=path#phase-\d+$/);
       await crumb.getByRole("link", { name: "เส้นทางการเรียนรู้" }).click();
       await expect(page).toHaveURL(/\/learn\/?\?h=\d+&tab=path/);
       await expect(page.getByRole("tab", { name: "เส้นทางการเรียนรู้" })).toHaveAttribute("aria-selected", "true");
+      // Back from the card lands on the path tab at the card's phase.
+      await page.goBack();
+      await page.getByTestId("topic-back").click();
+      await expect(page).toHaveURL(/tab=path#phase-\d+$/);
+      await expect(page.locator("[id^=phase-]").first()).toBeVisible();
     });
 
     expect(errors).toEqual([]);

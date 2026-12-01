@@ -23,12 +23,15 @@ export type TopicProgress = {
   onToggle: () => void;
 };
 
-/** Where this card was opened from: search → learning-path tab → phase. Each step but the last links back. */
+/** Where this card was opened from: search → learning-path tab → phase → this card. Each step but the last links back. */
 export type TopicTrail = {
   query: string;
   queryHref: string;
   pathHref: string;
   phase: string;
+  /** The learning-path tab scrolled to this card's phase; also where the back button goes. */
+  phaseHref: string;
+  card: string;
 };
 
 const crumbLink = { color: "var(--ku-text-muted)", textDecoration: "underline", textUnderlineOffset: 2 } as const;
@@ -36,6 +39,21 @@ const crumbLink = { color: "var(--ku-text-muted)", textDecoration: "underline", 
 function Breadcrumb({ trail }: { trail: TopicTrail }) {
   const sep = <span aria-hidden style={{ margin: "0 6px" }}>›</span>;
   return (
+    <>
+    <motion.div {...fadeIn(0)} style={{ marginBottom: 10 }}>
+      <Link
+        href={trail.phaseHref}
+        data-testid="topic-back"
+        className="hover:opacity-90 active:scale-[0.98] transition-all"
+        style={{
+          display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px",
+          color: "var(--ku-text)", background: "var(--ku-tag-bg)", border: "0.5px solid var(--ku-tag-border)", borderRadius: 6,
+          padding: "4px 12px", textDecoration: "none",
+        }}
+      >
+        <span aria-hidden>←</span> กลับไปเส้นทางการเรียนรู้
+      </Link>
+    </motion.div>
     <motion.nav
       {...fadeIn(0)}
       aria-label="ตำแหน่งของหน้านี้"
@@ -46,8 +64,11 @@ function Breadcrumb({ trail }: { trail: TopicTrail }) {
       {sep}
       <Link href={trail.pathHref} style={crumbLink}>เส้นทางการเรียนรู้</Link>
       {sep}
-      <span aria-current="page" style={{ color: "var(--ku-text)", fontWeight: 500 }}>{trail.phase}</span>
+      <Link href={trail.phaseHref} style={crumbLink}>{trail.phase}</Link>
+      {sep}
+      <span aria-current="page" style={{ color: "var(--ku-text)", fontWeight: 500 }}>{trail.card}</span>
     </motion.nav>
+    </>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import type { Roadmap } from "@/lib/roadmap";
 import type { RoadmapProgress } from "@/lib/useLearningProgress";
@@ -37,6 +37,14 @@ export default function RoadmapView({
    */
   progress?: RoadmapProgress;
 }) {
+  // The phases render only once the result has loaded, after the browser has
+  // already tried (and failed) to scroll to `#phase-N`, so do it here.
+  const phaseCount = roadmap?.phases.length ?? 0;
+  useEffect(() => {
+    if (!phaseCount || body) return;
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, [phaseCount, body]);
   // The shell tracks the viewport rather than the 900px design canvas, and the
   // content column is fluid: capped at the mockup's 569px, inset 16vw (max 231px)
   // from the left like the original, never wider than the screen.

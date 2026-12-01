@@ -96,6 +96,8 @@ function TopicPageInner() {
     queryHref: `/learn?h=${historyId}`,
     pathHref: `/learn?h=${historyId}&tab=path`,
     phase: `Phase ${phaseIndex + 1}: ${detail.badge}`,
+    phaseHref: `/learn?h=${historyId}&tab=path#phase-${phaseIndex + 1}`,
+    card: detail.title,
   };
 
   return <TopicView detail={detail} progress={progress} trail={trail} />;

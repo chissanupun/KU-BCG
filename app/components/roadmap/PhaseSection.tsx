@@ -21,7 +21,8 @@ export default function PhaseSection({
   const trackable = progress !== undefined && phaseIndex !== undefined;
 
   return (
-    <div style={{ marginTop: index === 0 ? 37 : 35 }}>
+    // `id` is the target of the topic page's breadcrumb and back link.
+    <div id={`phase-${index + 1}`} style={{ marginTop: index === 0 ? 37 : 35, scrollMarginTop: 24 }}>
       <div className="flex items-center" style={{ gap: 15 }}>
         <motion.div
           {...fadeIn(base)}
