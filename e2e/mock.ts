@@ -32,6 +32,11 @@ const AI_MODULE = {
   abstract: "Chitosan coating extended shelf life by 40%.", abstract_ai_th: "สารเคลือบไคโตซานช่วยยืดอายุการเก็บรักษาได้ 40%",
   keywords: ["Chitosan", "Banana"], keywords_ai_th: ["ไคโตซาน", "กล้วย"], ai_translation: AI,
 };
+const THAI_WITH_EN_KEYWORDS_MODULE = {
+  title: "ปริมาณคาร์บอนของซากพืชร่วงหล่นในป่าชายเลน",
+  hours: "5 ชั่วโมง", desc: "รายละเอียด",
+  keywords: ["Mangroves", "Biomass", "ป่าชายเลน"], keywords_ai_th: ["ป่าชายเลน", "ชีวมวล", "ป่าชายเลน"], ai_translation: AI,
+};
 
 function resultFor(query: string): GraphRagResult {
   const faculties = FACULTIES_BY_TOPIC[query] ?? FACULTIES;
@@ -59,7 +64,7 @@ function resultFor(query: string): GraphRagResult {
       estimated_hours: "20 ชั่วโมง",
       subtitle: "เส้นทางตัวอย่าง",
       phases: [
-        { name: "รากฐาน", intro: "เริ่มต้น", modules: [query === "ai-translation" ? AI_MODULE : { title: "โมดูลแรก", hours: "5 ชั่วโมง", desc: "รายละเอียด", teaches: ["carbon_footprint_basics"], difficulty: 1, concept_source: "ai" }, { title: "โมดูลสอง", hours: "5 ชั่วโมง", desc: "รายละเอียด", teaches: ["not_a_known_concept"] }] },
+        { name: "รากฐาน", intro: "เริ่มต้น", modules: [query === "ai-translation" ? AI_MODULE : { title: "โมดูลแรก", hours: "5 ชั่วโมง", desc: "รายละเอียด", teaches: ["carbon_footprint_basics"], difficulty: 1, concept_source: "ai" }, query === "ai-translation" ? THAI_WITH_EN_KEYWORDS_MODULE : { title: "โมดูลสอง", hours: "5 ชั่วโมง", desc: "รายละเอียด", teaches: ["not_a_known_concept"] }] },
         { name: "ต่อยอด", intro: "ลึกขึ้น", modules: [{ title: "โมดูลสาม", hours: "10 ชั่วโมง", desc: "รายละเอียด", teaches: ["carbon_neutrality_process"], needs: ["carbon_footprint_basics"], difficulty: 2, concept_source: "curated" }] },
       ],
     },

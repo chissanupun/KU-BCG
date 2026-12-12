@@ -7,13 +7,14 @@ import { useSearchResult } from "@/lib/useSearchResult";
 import { useLearningProgress } from "@/lib/useLearningProgress";
 import { fromGraphRag } from "@/lib/roadmap";
 import { parseTab } from "@/lib/resultView";
+import { resultToMarkdown } from "@/lib/exportMarkdown";
 import RoadmapView from "../components/roadmap/RoadmapView";
 import PendingView from "./PendingView";
 import ResultTabs from "./ResultTabs";
 import OverviewTab from "./OverviewTab";
 import MapTab from "./MapTab";
 import WordCloudTab from "./WordCloudTab";
-import AiGeneratedNote from "../components/AiGeneratedNote";
+import ExportMarkdownButton from "../components/ExportMarkdownButton";
 
 const PRIMARY = "#3b6347";
 
@@ -50,7 +51,7 @@ function LearnPageInner() {
   if (empty) return null;
 
   if (loading) {
-    return <RoadmapView notice={<PendingView pending={pending} evidence={partialEvidence} />} />;
+    return <RoadmapView notice={<PendingView pending={pending} evidence={partialEvidence} query={query || q} />} />;
   }
 
   if (error) {
@@ -91,10 +92,12 @@ function LearnPageInner() {
       progress={progress}
       activeTab={tab}
       header={result && (
-        <>
-          <ResultTabs title={result.title || query || roadmap?.title || ""} active={tab} />
-          {tab === "path" && <AiGeneratedNote what="เส้นทางการเรียนรู้นี้" evidence={result.evidence} model={result._meta?.models?.synth} />}
-        </>
+        <ResultTabs
+          title={result.title || query || roadmap?.title || ""}
+          query={query || q}
+          active={tab}
+          trailing={<ExportMarkdownButton inline getMarkdown={() => resultToMarkdown(result, query || q)} />}
+        />
       )}
       body={result && tab === "overview" ? <OverviewTab result={result} /> : result && tab === "map" ? <MapTab key={historyId ?? query} graph={result.knowledge_graph} /> : result && tab === "cloud" ? <WordCloudTab graph={result.knowledge_graph} /> : undefined}
     />

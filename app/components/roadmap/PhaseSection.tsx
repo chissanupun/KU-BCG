@@ -57,7 +57,15 @@ export default function PhaseSection({
         </motion.p>
       )}
 
-      <div className="flex flex-wrap items-stretch" style={{ gap: CARD_GAP, marginTop: 32 }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+          gridAutoRows: "1fr",
+          gap: CARD_GAP,
+          marginTop: 32,
+        }}
+      >
         {phase.cards.map((card, ci) => {
           const cardIndex = card.cardIndex ?? ci;
           return (

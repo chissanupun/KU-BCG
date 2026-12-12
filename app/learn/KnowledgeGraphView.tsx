@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { select } from "d3-selection";
 import { zoom, zoomIdentity, type ZoomBehavior } from "d3-zoom";
 import { AI_DRAFT_TEXT, edgeSentence, humanLabel, isAiDraft, isGenericPredicate, originText, TYPE_LABELS } from "@/lib/kgText";
@@ -406,7 +407,17 @@ function enableDrag(scene: Scene, simNodes: SimNode[], simEdges: SimEdge[], toGr
 type ViewApi = { zoomBy: (factor: number) => void; reset: () => void };
 
 /** What a click on the map says, in the same Thai sentences the rest of the app uses. */
-function ExplainCard({ graph, picked, onClose }: { graph: KnowledgeGraph; picked: Picked; onClose: () => void }) {
+function ExplainCard({
+  graph,
+  picked,
+  onClose,
+  onSearch,
+}: {
+  graph: KnowledgeGraph;
+  picked: Picked;
+  onClose: () => void;
+  onSearch?: (term: string) => void;
+}) {
   const sentence = (e: { from: string; to: string; type?: string; origin?: GraphEdge["origin"] }) => (
     <>
       {edgeSentence(e.from, e.type, e.to)}
@@ -460,6 +471,31 @@ function ExplainCard({ graph, picked, onClose }: { graph: KnowledgeGraph; picked
               )}
             </>
           )}
+          {onSearch && picked.label !== graph.center?.label && (
+            <button
+              type="button"
+              data-testid="graph-search-node"
+              onClick={() => onSearch(humanLabel(picked.label))}
+              className="hover:opacity-85 active:scale-[0.98] transition-all"
+              style={{
+                marginTop: 10,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "5px 12px",
+                borderRadius: 6,
+                border: "none",
+                background: "#3b6347",
+                color: "#ffffff",
+                fontFamily: FONT,
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              ค้นหา “{humanLabel(picked.label)}” ต่อ →
+            </button>
+          )}
         </>
       ) : (
         <>
@@ -490,6 +526,7 @@ export default function KnowledgeGraphView({
   /** Let the mouse wheel and one-finger touch zoom/pan; off, the page keeps scrolling and only Ctrl/⌘+wheel or the buttons zoom. */
   wheelZoom?: boolean;
 }) {
+  const router = useRouter();
   const svgRef = useRef<SVGSVGElement>(null);
   const viewRef = useRef<ViewApi | null>(null);
   const wheelRef = useRef(wheelZoom);
@@ -569,10 +606,14 @@ export default function KnowledgeGraphView({
   }, [graph]);
 
   const close = () => sceneRef.current?.pick(null);
+  const searchNode = (term: string) => {
+    const q = term.trim();
+    if (q) router.push(`/learn?q=${encodeURIComponent(q)}`);
+  };
   return (
     <div style={{ position: "relative", width: "100%", height }} onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
       <svg ref={svgRef} role="img" aria-label={ariaLabel} style={{ width: "100%", height: "100%", display: "block" }} />
-      {picked && <ExplainCard graph={graph} picked={picked} onClose={close} />}
+      {picked && <ExplainCard graph={graph} picked={picked} onClose={close} onSearch={searchNode} />}
       <div style={{ position: "absolute", right: 12, bottom: 4, display: "flex", gap: 6 }}>
         <button type="button" aria-label="ซูมเข้า" onClick={() => viewRef.current?.zoomBy(1.4)} style={controlButton}>+</button>
         <button type="button" aria-label="ซูมออก" onClick={() => viewRef.current?.zoomBy(1 / 1.4)} style={controlButton}>−</button>

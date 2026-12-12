@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { shownText } from "@/lib/aiTranslation";
+import { AI_ABSTRACT_BADGE_TEXT, AI_BADGE_TEXT, shownText } from "@/lib/aiTranslation";
+import { parseScrapedTitle } from "@/lib/docClean";
 import { SOURCE_LABELS, safeHref } from "@/lib/resultView";
 import type { EvidenceItem } from "@/lib/types";
 import AiBadge from "../components/AiBadge";
@@ -9,7 +10,7 @@ import { FONT, fadeIn } from "../components/roadmap/tokens";
 
 export default function EvidenceCard({ item, index }: { item: EvidenceItem; index: number }) {
   const href = safeHref(item.url);
-  const title = shownText(item.title, item.title_ai_th);
+  const title = shownText(parseScrapedTitle(item.title).title, item.title_ai_th);
   const snippet = item.snippet ? shownText(item.snippet, item.snippet_ai_th) : undefined;
   const translated = Boolean(title.original || snippet?.original);
   return (
@@ -49,7 +50,10 @@ export default function EvidenceCard({ item, index }: { item: EvidenceItem; inde
       )}
       {translated && (
         <div style={{ marginTop: 6 }}>
-          <AiBadge translation={item.ai_translation} />
+          <AiBadge
+            text={title.original ? AI_BADGE_TEXT : AI_ABSTRACT_BADGE_TEXT}
+            translation={item.ai_translation}
+          />
         </div>
       )}
       {href && (

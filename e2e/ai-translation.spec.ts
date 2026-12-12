@@ -53,6 +53,16 @@ test("the learning-path card carries the translation, the topic page adds the ba
   await expect(original).toBeVisible();
 });
 
+test("a Thai paper with English keywords does not show the English-original badge on the topic page", async ({ page }) => {
+  await page.getByRole("tab", { name: "เส้นทางการเรียนรู้" }).click();
+  const card = page.getByRole("tabpanel").locator('a[href^="/topic"]').filter({ hasText: "ปริมาณคาร์บอนของซากพืชร่วงหล่นในป่าชายเลน" });
+  await card.click();
+
+  await expect(page).toHaveURL(/\/topic\/\?h=\d+&p=0&c=1/);
+  await expect(page.getByText("ปริมาณคาร์บอนของซากพืชร่วงหล่นในป่าชายเลน").first()).toBeVisible();
+  await expect(page.getByTestId("ai-badge")).toHaveCount(0);
+});
+
 test("a result without translations shows no badge anywhere", async ({ page }) => {
   await page.goto("/");
   await page.getByPlaceholder("วันนี้อยากสำรวจเรื่องอะไร?").fill("Carbon Footprint");

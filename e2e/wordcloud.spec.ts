@@ -26,4 +26,10 @@ test("the keyword tab draws the graph's ideas as a word cloud, in Thai", async (
   const before = await positions();
   await page.waitForTimeout(1500);
   expect(await positions()).toBe(before);
+
+  // clicking a word starts a new search for that topic
+  const firstWord = cloud.locator("text").first();
+  const term = (await firstWord.textContent())!.trim();
+  await firstWord.click();
+  await expect(page.getByTestId("search-query")).toHaveText(`ค้นหา “${term}”`);
 });

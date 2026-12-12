@@ -1,6 +1,7 @@
 import type { AiTranslation } from "./types";
 
 export const AI_BADGE_TEXT = "แปลโดย AI · ต้นฉบับเป็นภาษาอังกฤษ";
+export const AI_ABSTRACT_BADGE_TEXT = "บทคัดย่อแปลโดย AI · ต้นฉบับเป็นภาษาอังกฤษ";
 
 const THAI = /[ก-๙]/;
 
@@ -20,9 +21,18 @@ export function shownText(original: string, ai?: string): { text: string; origin
   return translated && !THAI.test(original) ? { text: translated, original } : { text: original };
 }
 
-/** Keyword tags, translated one by one under the same rule. The arrays must line up, else nothing is translated. */
+/** Keyword tags, translated one by one under the same rule and deduped when a translated English tag matches an existing Thai one. */
 export function shownKeywords(keywords: string[], ai?: string[]): { tags: string[]; translated: boolean } {
   if (!ai || ai.length !== keywords.length) return { tags: keywords, translated: false };
-  const tags = keywords.map((k, i) => shownText(k, ai[i]).text);
-  return { tags, translated: tags.some((t, i) => t !== keywords[i]) };
+  const raw = keywords.map((k, i) => shownText(k, ai[i]).text);
+  const translated = raw.some((t, i) => t !== keywords[i]);
+  const seen = new Set<string>();
+  const tags: string[] = [];
+  for (const tag of raw) {
+    const key = tag.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+  }
+  return { tags, translated };
 }

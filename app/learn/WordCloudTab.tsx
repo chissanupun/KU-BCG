@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useWordcloud } from "@visx/wordcloud";
 import type { KnowledgeGraph } from "@/lib/types";
 import { cloudWords } from "@/lib/wordCloud";
@@ -25,7 +26,12 @@ function seeded(seed: number) {
 
 /** The ideas on the map as a word cloud: bigger = connected to more of the map. */
 export default function WordCloudTab({ graph }: { graph?: KnowledgeGraph }) {
+  const router = useRouter();
   const words = useMemo(() => cloudWords(graph), [graph]);
+  const searchWord = useCallback((term: string) => {
+    const q = term.trim();
+    if (q) router.push(`/learn?q=${encodeURIComponent(q)}`);
+  }, [router]);
   // d3-cloud measures text on a canvas; measuring before the fonts load packs the words for the wrong widths.
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
@@ -65,7 +71,7 @@ export default function WordCloudTab({ graph }: { graph?: KnowledgeGraph }) {
   return (
     <div>
       <p style={{ fontFamily: FONT, fontSize: 13, lineHeight: "21px", color: "var(--ku-text-muted)", marginBottom: 12 }}>
-        คำที่ใหญ่กว่าคือหัวข้อที่เชื่อมกับส่วนอื่นของแผนที่มากกว่า (แสดง {words.length} คำแรก)
+        คำที่ใหญ่กว่าคือหัวข้อที่เชื่อมกับส่วนอื่นของแผนที่มากกว่า · คลิกคำเพื่อค้นหาต่อ (แสดง {words.length} คำแรก)
       </p>
       <div style={{ borderRadius: 20, border: "0.5px solid var(--ku-card-border)", background: "var(--ku-card-bg)", padding: 12 }}>
         <svg role="img" aria-label="กลุ่มคำสำคัญของหัวข้อนี้" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={{ width: "100%", height: "auto", display: "block" }}>
@@ -73,12 +79,25 @@ export default function WordCloudTab({ graph }: { graph?: KnowledgeGraph }) {
             {placed.map((w, i) => (
               <text
                 key={w.text}
+                role="button"
+                tabIndex={0}
+                aria-label={`ค้นหา ${w.text}`}
+                data-cloud-word={w.text}
                 textAnchor="middle"
                 transform={`translate(${w.x ?? 0}, ${w.y ?? 0}) rotate(${w.rotate ?? 0})`}
                 fontSize={w.size}
                 fontFamily={FONT}
                 fontWeight={700}
                 fill={PALETTE[i % PALETTE.length]}
+                className="hover:opacity-75 transition-opacity"
+                style={{ cursor: "pointer" }}
+                onClick={() => w.text && searchWord(w.text)}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && w.text) {
+                    e.preventDefault();
+                    searchWord(w.text);
+                  }
+                }}
               >
                 {w.text}
               </text>

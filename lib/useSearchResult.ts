@@ -121,6 +121,7 @@ export function useSearchResult({ historyId, query, rewriteTo }: Options) {
 
     servedKey.current = key;
     const seq = ++reqSeq.current;
+    setResolvedQuery(undefined);
     setLoading(true);
     setError(null);
     setPending(false);
@@ -165,7 +166,7 @@ export function useSearchResult({ historyId, query, rewriteTo }: Options) {
           }))
         : apiFetch<{ data: SearchHistory }>("/api/search", { method: "POST", body: { query } }).then((json) => ({
             id: json.data.id,
-            query: json.data.query,
+            query: json.data.query || query,
             result: json.data.result,
             rewrite: true,
           }));

@@ -52,3 +52,19 @@ test("dragging a dot moves it, and its neighbours follow", async ({ page }) => {
   await page.waitForTimeout(300);
   expect(Math.hypot((await attr("cx")) - x0, (await attr("cy")) - y0)).toBeGreaterThan(10);
 });
+
+test("clicking a graph node lets the user search that topic next", async ({ page }) => {
+  const panel = await openMap(page);
+  // Click a non-center node to open the explanation card
+  const nodeGroup = panel.locator("svg g[data-node]").nth(1);
+  await nodeGroup.focus();
+  await nodeGroup.press("Enter");
+  const searchBtn = panel.getByTestId("graph-search-node");
+  await expect(searchBtn).toBeVisible();
+  const btnText = (await searchBtn.textContent()) ?? "";
+  const match = /ค้นหา “(.+)” ต่อ/.exec(btnText);
+  expect(match).not.toBeNull();
+  await searchBtn.click();
+  await expect(page.getByRole("tab", { name: "ภาพรวม" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("search-query")).toHaveText(`ค้นหา “${match![1]}”`);
+});
