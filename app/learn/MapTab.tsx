@@ -111,7 +111,7 @@ export default function MapTab({ graph }: { graph?: KnowledgeGraph }) {
             {TYPE_LABELS[type] ?? type}
           </span>
         ))}
-        <span>วงกลม = สิ่งที่เกี่ยวข้อง · เส้น = ความสัมพันธ์ · คลิกจุดหรือเส้นเพื่ออ่านคำอธิบาย</span>
+        <span>วงกลม = สิ่งที่เกี่ยวข้อง · เส้น = ความสัมพันธ์ · คลิกจุดหรือเส้นเพื่ออ่านคำอธิบายและค้นหาต่อ</span>
         {shownEdges.some(isAiDraft) && <span data-testid="ai-draft-legend">เส้นประ = ร่างจาก AI ยังไม่มีผู้เชี่ยวชาญตรวจ</span>}
       </div>
     </div>

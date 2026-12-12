@@ -1,4 +1,6 @@
 import { shownKeywords, shownText } from "./aiTranslation";
+import { parseScrapedTitle } from "./docClean";
+import { SOURCE_LABELS } from "./resultView";
 import type { AiTranslation, GraphRagResult, KnowledgeGraph } from "./types";
 import { condenseAbstract, projectFacts, thaiGist } from "./summarize";
 
@@ -30,11 +32,11 @@ export type TopicDetail = {
   /** Pill left of the section title. */
   sectionLabel: string;
   title: string;
-  /** Set when `title`, `body` or `tags` come from an AI Thai translation: the English title, if translated. */
+  /** Set when `title` is an AI Thai translation of an English original. */
   titleOriginal?: string;
   /** The English abstract, kept behind a fold when `body` is its AI translation. */
   bodyOriginal?: string;
-  /** Present exactly when something on this page is AI-translated — drives the badge. */
+  /** Present when the title itself was translated from English — drives the badge under the title. */
   aiTranslation?: AiTranslation;
   aiTranslated?: boolean;
   summary: string;
@@ -107,7 +109,15 @@ export function topicFromGraphRag(
   if (!phase || !mod) return null;
 
   const overview = result.overview ?? {};
-  const authors = (mod.authors ?? []).filter(Boolean);
+  const scraped = parseScrapedTitle(mod.title);
+  const cleanMod = {
+    ...mod,
+    title: scraped.title,
+    year: mod.year?.trim() || scraped.year || "",
+    authors: (mod.authors ?? []).filter(Boolean).length > 0 ? mod.authors : scraped.authors,
+    funding: mod.funding?.trim() || scraped.funding || "",
+  };
+  const authors = (cleanMod.authors ?? []).filter(Boolean);
 
   // Strictly per-document. Falling back to the result-wide `overview` here made
   // every card in a phase render the same prose, since 441 of 612 corpus records
@@ -117,23 +127,25 @@ export function topicFromGraphRag(
   // What survives is often several hundred words of English, which is the entire
   // page. `body` therefore holds the shortened form and `bodyFull` the original,
   // so the reader chooses when to see all of it.
-  const abstractEn = mod.abstract?.trim() ?? "";
-  const translatedAbstract = shownText(abstractEn, mod.abstract_ai_th);
-  const title = shownText(mod.title, mod.title_ai_th);
-  const keywords = shownKeywords(mod.keywords ?? [], mod.keywords_ai_th);
+  const abstractEn = cleanMod.abstract?.trim() ?? "";
+  const translatedAbstract = shownText(abstractEn, cleanMod.abstract_ai_th);
+  const title = shownText(cleanMod.title, cleanMod.title_ai_th);
+  const keywords = shownKeywords(cleanMod.keywords ?? [], cleanMod.keywords_ai_th);
   // An AI abstract is shown whole: the English cue-based shortening below cannot read Thai prose.
   const abstract = translatedAbstract.original ? translatedAbstract.text : abstractEn;
-  const condensed = translatedAbstract.original ? [] : condenseAbstract(abstract, mod.keywords ?? []);
+  const condensed = translatedAbstract.original ? [] : condenseAbstract(abstract, cleanMod.keywords ?? []);
   // KU Forest documents never have an abstract, so their body is the Thai project
   // detail instead of an empty block.
+  const facts = projectFacts(cleanMod);
+  if (scraped.work) facts.unshift(`ผลงาน: ${scraped.work}`);
   const body =
-    condensed.length > 0 ? condensed : abstract ? [abstract] : projectFacts(mod);
+    condensed.length > 0 ? condensed : abstract ? [abstract] : facts;
   const bodyFull =
     !translatedAbstract.original && abstract && condensed.join(" ").length < abstract.length - 40 ? [abstract] : undefined;
 
-  const attribution = [authors.join(", "), mod.year].filter(Boolean).join(" · ");
+  const attribution = [authors.join(", "), cleanMod.year].filter(Boolean).join(" · ");
   const research = attribution
-    ? { heading: `พื้นฐานงานวิจัย: ${mod.source || "KU BCG"}`, paragraphs: [attribution] }
+    ? { heading: `พื้นฐานงานวิจัย: ${cleanMod.source || "KU BCG"}`, paragraphs: [attribution] }
     : overview.research_basis
       ? { heading: "พื้นฐานงานวิจัย:", paragraphs: [overview.research_basis] }
       : undefined;
@@ -179,12 +191,14 @@ export function topicFromGraphRag(
     });
   });
 
+  const sourceLabel = cleanMod.source ? (SOURCE_LABELS[cleanMod.source as keyof typeof SOURCE_LABELS] ?? cleanMod.source) : "";
+  const cardCaption = [sourceLabel, cleanMod.year ? `ปี ${cleanMod.year}` : ""].filter(Boolean).join(" · ");
+
   return {
     badge: stripPhasePrefix(phase.name),
-    estimatedHours: formatHours(mod.hours),
-    // The generic curated caption would misdescribe a single paper, so the phase's
-    // own source breakdown stands in.
-    hoursCaption: phase.intro ?? "",
+    estimatedHours: formatHours(cleanMod.hours),
+    // Describe this single document (source · year) rather than the phase's total document counts.
+    hoursCaption: cardCaption,
     // GraphRagResult carries no progress signal — left undefined rather than invented.
     progress: undefined,
     tags: keywords.tags.slice(0, 4).map((label) => ({ label })),
@@ -192,13 +206,15 @@ export function topicFromGraphRag(
     title: title.text,
     titleOriginal: title.original,
     bodyOriginal: translatedAbstract.original,
-    aiTranslated: Boolean(title.original || translatedAbstract.original || keywords.translated),
-    aiTranslation: mod.ai_translation,
+    // Only badge the document header as English-original when the title itself was translated;
+    // a Thai paper with English keywords or an English abstract must not claim its original is English.
+    aiTranslated: Boolean(title.original),
+    aiTranslation: title.original || translatedAbstract.original ? cleanMod.ai_translation : undefined,
     // The card's `desc` is a truncation of whichever field already appears below —
     // the abstract as body, or the keywords as tags — so repeating it here would
     // print the same text twice. The Thai gist goes here instead: it is the one
     // line a Thai reader can act on when the body below is English.
-    summary: thaiGist(mod, stripPhasePrefix(phase.name)),
+    summary: thaiGist(cleanMod, stripPhasePrefix(phase.name)),
     body,
     bodyFull,
     research,

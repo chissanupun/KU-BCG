@@ -1,4 +1,5 @@
 import { shownText } from "./aiTranslation";
+import { parseScrapedTitle } from "./docClean";
 import type { GraphRagResult, LearningModule } from "./types";
 
 export type RoadmapCard = {
@@ -55,7 +56,7 @@ function formatHours(raw: string | null | undefined): string {
 }
 
 function translatedTitle(mod: LearningModule): Pick<RoadmapCard, "title" | "titleOriginal"> {
-  const { text, original } = shownText(mod.title, mod.title_ai_th);
+  const { text, original } = shownText(parseScrapedTitle(mod.title).title, mod.title_ai_th);
   return original ? { title: text, titleOriginal: original } : { title: text };
 }
 

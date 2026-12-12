@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { googleLoginUrl } from "@/lib/api";
 import { useSearchResult } from "@/lib/useSearchResult";
 import { useLearningProgress } from "@/lib/useLearningProgress";
+import { isAiSynthesized } from "@/lib/exportMarkdown";
 import { topicFromGraphRag } from "@/lib/topic";
+import AiGeneratedNote from "../components/AiGeneratedNote";
 import TopicView from "../components/topic/TopicView";
 
 const PRIMARY = "#3b6347";
@@ -95,12 +97,17 @@ function TopicPageInner() {
     query: query || result?.title || "",
     queryHref: `/learn?h=${historyId}`,
     pathHref: `/learn?h=${historyId}&tab=path`,
-    phase: `Phase ${phaseIndex + 1}: ${detail.badge}`,
+    phase: detail.badge,
     phaseHref: `/learn?h=${historyId}&tab=path#phase-${phaseIndex + 1}`,
     card: detail.title,
   };
 
-  return <TopicView detail={detail} progress={progress} trail={trail} />;
+  const aiNote =
+    result && isAiSynthesized(result) ? (
+      <AiGeneratedNote what="เนื้อหาที่เชื่อมโยงจากคำค้นนี้" evidence={result.evidence} model={result._meta?.models?.synth} />
+    ) : undefined;
+
+  return <TopicView detail={detail} progress={progress} trail={trail} aiNote={aiNote} />;
 }
 
 export default function TopicPage() {

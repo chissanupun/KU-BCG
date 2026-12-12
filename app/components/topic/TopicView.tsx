@@ -3,8 +3,11 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { AI_ABSTRACT_BADGE_TEXT } from "@/lib/aiTranslation";
+import { topicToMarkdown } from "@/lib/exportMarkdown";
 import { toKnowledgeGraph, type TopicDetail } from "@/lib/topic";
 import AiBadge from "../AiBadge";
+import ExportMarkdownButton from "../ExportMarkdownButton";
 import AppShell from "../AppShell";
 import { PRIMARY, FONT, fadeIn } from "../roadmap/tokens";
 import CompleteToggle from "../roadmap/CompleteToggle";
@@ -34,41 +37,46 @@ export type TopicTrail = {
   card: string;
 };
 
-const crumbLink = { color: "var(--ku-text-muted)", textDecoration: "underline", textUnderlineOffset: 2 } as const;
-
-function Breadcrumb({ trail }: { trail: TopicTrail }) {
-  const sep = <span aria-hidden style={{ margin: "0 6px" }}>›</span>;
+function Breadcrumb({ trail, action }: { trail: TopicTrail; action?: ReactNode }) {
+  const sep = <span aria-hidden style={{ margin: "0 6px", color: "var(--ku-text-muted)", fontWeight: 400 }}>›</span>;
+  const headingLink = { color: "var(--ku-text)", textDecoration: "none" } as const;
   return (
-    <>
-    <motion.div {...fadeIn(0)} style={{ marginBottom: 10 }}>
+    <motion.header
+      {...fadeIn(0)}
+      className="flex items-center"
+      style={{ marginBottom: 20, gap: 8, maxWidth: 569 }}
+    >
       <Link
         href={trail.phaseHref}
         data-testid="topic-back"
-        className="hover:opacity-90 active:scale-[0.98] transition-all"
+        aria-label="กลับไปเส้นทางการเรียนรู้"
+        title="กลับไปเส้นทางการเรียนรู้"
+        className="hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.96] transition-all shrink-0"
         style={{
-          display: "inline-flex", alignItems: "center", gap: 6, fontFamily: FONT, fontSize: 13, fontWeight: 500, lineHeight: "20px",
-          color: "var(--ku-text)", background: "var(--ku-tag-bg)", border: "0.5px solid var(--ku-tag-border)", borderRadius: 6,
-          padding: "4px 12px", textDecoration: "none",
+          display: "inline-flex", alignItems: "center", justifyContent: "center",
+          width: 32, height: 32, borderRadius: 8, color: "var(--ku-text-muted)", textDecoration: "none",
         }}
       >
-        <span aria-hidden>←</span> กลับไปเส้นทางการเรียนรู้
+        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
       </Link>
-    </motion.div>
-    <motion.nav
-      {...fadeIn(0)}
-      aria-label="ตำแหน่งของหน้านี้"
-      data-testid="topic-breadcrumb"
-      style={{ marginBottom: 20, fontFamily: FONT, fontSize: 13, lineHeight: "20px", color: "var(--ku-text-muted)", overflowWrap: "anywhere" }}
-    >
-      <Link href={trail.queryHref} style={crumbLink}>ค้นหา “{trail.query}”</Link>
-      {sep}
-      <Link href={trail.pathHref} style={crumbLink}>เส้นทางการเรียนรู้</Link>
-      {sep}
-      <Link href={trail.phaseHref} style={crumbLink}>{trail.phase}</Link>
-      {sep}
-      <span aria-current="page" style={{ color: "var(--ku-text)", fontWeight: 500 }}>{trail.card}</span>
-    </motion.nav>
-    </>
+      <nav
+        aria-label="ตำแหน่งของหน้านี้"
+        data-testid="topic-breadcrumb"
+        style={{
+          flex: "1 1 0%", minWidth: 0,
+          fontFamily: FONT, fontSize: 16, fontWeight: 600, lineHeight: "24px",
+          color: "var(--ku-text)", overflowWrap: "anywhere",
+        }}
+      >
+        <Link href={trail.queryHref} className="hover:underline" style={headingLink}>ค้นหา “{trail.query}”</Link>
+        {sep}
+        <Link href={trail.phaseHref} className="hover:underline" style={headingLink}>{trail.phase}</Link>
+      </nav>
+      {action && <div className="shrink-0">{action}</div>}
+    </motion.header>
   );
 }
 
@@ -85,6 +93,7 @@ export default function TopicView({
   notice,
   progress,
   trail,
+  aiNote,
 }: {
   detail?: TopicDetail | null;
   notice?: ReactNode;
@@ -92,6 +101,8 @@ export default function TopicView({
   progress?: TopicProgress;
   /** Replaces the phase badge with a path back to the search and its learning-path tab. */
   trail?: TopicTrail;
+  /** Shown only inside the detail page when the parent search was AI-synthesized (specific query). */
+  aiNote?: ReactNode;
 }) {
   // Collapsed by default: the shortened body is the point, and a card that opens
   // already expanded would be the wall of text it replaced.
@@ -103,7 +114,12 @@ export default function TopicView({
     <AppShell>
       <div style={{ fontFamily: FONT, paddingBottom: 60 }} className={hasBadge || showTrail ? "pt-6! min-[1025px]:pt-[134px]!" : "pt-6! min-[1025px]:pt-[209px]!"}>
         <div style={{ marginLeft: "clamp(24px, 16vw, 226px)", marginRight: 24, maxWidth: 606 }}>
-        {showTrail && trail && <Breadcrumb trail={trail} />}
+        {showTrail && trail && detail && (
+          <Breadcrumb
+            trail={trail}
+            action={<ExportMarkdownButton inline getMarkdown={() => topicToMarkdown(detail, trail.query)} />}
+          />
+        )}
         {hasBadge && detail?.badge && (
           <motion.div
             {...fadeIn(0)}
@@ -126,6 +142,7 @@ export default function TopicView({
             <div style={{ fontFamily: FONT, fontSize: 14, lineHeight: "22px" }}>{notice}</div>
           ) : detail ? (
             <>
+              {aiNote}
               <motion.div
                 {...fadeIn(0.06)}
                 style={{
@@ -235,6 +252,11 @@ export default function TopicView({
 
               {paragraphs.length > 0 && (
                 <motion.div {...fadeIn(0.2)} style={{ maxWidth: 507, marginBottom: 32 }}>
+                  {!detail.aiTranslated && detail.bodyOriginal && (
+                    <div style={{ marginBottom: 8 }}>
+                      <AiBadge text={AI_ABSTRACT_BADGE_TEXT} translation={detail.aiTranslation} />
+                    </div>
+                  )}
                   {paragraphs.map((paragraph, i) => (
                     <p
                       key={i}

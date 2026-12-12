@@ -23,6 +23,7 @@ for (const { query: topic, faculties } of TOPICS) {
 
     await test.step("overview: tags and evidence", async () => {
       await expect(page.getByRole("tab", { name: "ภาพรวม" })).toHaveAttribute("aria-selected", "true", { timeout: 60_000 });
+      await expect(page.getByTestId("search-query")).toHaveText(`ค้นหา “${topic}”`);
       await expect(page.getByRole("heading", { name: "หลักฐานจากแหล่งข้อมูล KU", exact: false })).toBeVisible();
       await expect(page.getByRole("tabpanel").locator("article").first()).toBeVisible();
       await expect(page.getByRole("tabpanel").getByText(/^(BCG_)?(Bio|Circular|Green)$/).first()).toBeVisible();
@@ -53,19 +54,13 @@ for (const { query: topic, faculties } of TOPICS) {
     await test.step("topic page", async () => {
       await expect(page).toHaveURL(/\/topic\/\?h=\d+&p=\d+&c=\d+/);
       await expect(page.getByText(cardTitle).first()).toBeVisible();
-      // The breadcrumb says where this card came from and leads back to the learning-path tab.
+      // The breadcrumb shows query › topic phase and the back icon returns to that phase on the path tab.
       const crumb = page.getByTestId("topic-breadcrumb");
       await expect(crumb).toContainText(`ค้นหา “${topic}”`);
-      await expect(crumb).toContainText("Phase ");
-      await expect(crumb).toContainText(cardTitle);
-      await expect(crumb.getByRole("link", { name: /^Phase \d+/ })).toHaveAttribute("href", /tab=path#phase-\d+$/);
-      await crumb.getByRole("link", { name: "เส้นทางการเรียนรู้" }).click();
-      await expect(page).toHaveURL(/\/learn\/?\?h=\d+&tab=path/);
-      await expect(page.getByRole("tab", { name: "เส้นทางการเรียนรู้" })).toHaveAttribute("aria-selected", "true");
-      // Back from the card lands on the path tab at the card's phase.
-      await page.goBack();
+      await expect(crumb.getByRole("link").nth(1)).toHaveAttribute("href", /tab=path#phase-\d+$/);
       await page.getByTestId("topic-back").click();
       await expect(page).toHaveURL(/tab=path#phase-\d+$/);
+      await expect(page.getByRole("tab", { name: "เส้นทางการเรียนรู้" })).toHaveAttribute("aria-selected", "true");
       await expect(page.locator("[id^=phase-]").first()).toBeVisible();
     });
 

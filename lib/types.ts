@@ -118,6 +118,7 @@ export type EvidenceItem = {
 export type GraphRagMeta = {
   reason?: string;
   calls: number;
+  mode?: "fast" | "ai";
   models?: { router?: string; sub?: string; synth?: string };
   docs_retrieved?: number;
   relations_retrieved?: number;

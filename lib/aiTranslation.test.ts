@@ -15,8 +15,9 @@ test("no translation, or a blank one, leaves the original alone", () => {
   assert.deepEqual(shownText("Biomass", "  "), { text: "Biomass" });
 });
 
-test("keywords translate one by one and only when the arrays line up", () => {
+test("keywords translate one by one, dedupe duplicates, and only when arrays line up", () => {
   assert.deepEqual(shownKeywords(["Biomass", "ไคโตซาน"], ["ชีวมวล", "ไคโตซาน"]), { tags: ["ชีวมวล", "ไคโตซาน"], translated: true });
+  assert.deepEqual(shownKeywords(["Mangroves", "ป่าชายเลน"], ["ป่าชายเลน", "ป่าชายเลน"]), { tags: ["ป่าชายเลน"], translated: true });
   assert.deepEqual(shownKeywords(["ไคโตซาน"], ["x"]), { tags: ["ไคโตซาน"], translated: false });
   assert.deepEqual(shownKeywords(["Biomass", "Carbon"], ["ชีวมวล"]), { tags: ["Biomass", "Carbon"], translated: false });
 });

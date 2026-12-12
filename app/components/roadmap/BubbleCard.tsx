@@ -61,17 +61,35 @@ export default function BubbleCard({
   const inner = (
     <>
       <p
+        title={card.title}
         style={{
           fontFamily: FONT, fontSize: 14, fontWeight: 600, lineHeight: "22px", color: "var(--ku-text)",
           // Keeps the title clear of the tick in the corner.
           paddingRight: onToggle ? 28 : 0,
+          overflowWrap: "anywhere",
+          display: "-webkit-box",
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
         }}
       >
         {card.title}
       </p>
       {/* The AI-translation badge lives on the topic page only; on every card it crowded the roadmap. */}
       {card.titleOriginal && (
-        <p lang="en" style={{ fontFamily: FONT, fontSize: 12, lineHeight: "18px", color: "var(--ku-text-muted)", marginTop: 2, paddingRight: onToggle ? 28 : 0 }}>
+        <p
+          lang="en"
+          title={card.titleOriginal}
+          style={{
+            fontFamily: FONT, fontSize: 12, lineHeight: "18px", color: "var(--ku-text-muted)", marginTop: 2,
+            paddingRight: onToggle ? 28 : 0,
+            overflowWrap: "anywhere",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
           {card.titleOriginal}
         </p>
       )}
@@ -114,7 +132,7 @@ export default function BubbleCard({
           )}
         </p>
       )}
-      <div data-testid="module-concepts">
+      <div data-testid="module-concepts" style={{ marginTop: "auto", paddingTop: 6 }}>
         <ConceptRow label="สอน" items={names(card.teaches)} testId="module-teaches" />
         <ConceptRow label="ควรรู้ก่อน" items={names(card.needs)} testId="module-needs" />
         {card.difficulty && (
@@ -128,7 +146,8 @@ export default function BubbleCard({
   );
 
   const style = {
-    width: 250, maxWidth: "100%", minHeight: 150,
+    width: "100%", minWidth: 0, height: "100%", minHeight: 150,
+    display: "flex", flexDirection: "column" as const,
     background: "var(--ku-card-bg)",
     // A completed card keeps its shape and only shifts its border to the brand
     // green, so a finished phase reads at a glance without a second treatment.
@@ -138,7 +157,7 @@ export default function BubbleCard({
     position: "relative" as const,
   };
 
-  const wrapperStyle = { display: "block", width: "100%", height: "100%", textDecoration: "none" } as const;
+  const wrapperStyle = { display: "flex", flexDirection: "column" as const, width: "100%", height: "100%", textDecoration: "none" } as const;
 
   const motionProps = {
     ...fadeIn(delay),
